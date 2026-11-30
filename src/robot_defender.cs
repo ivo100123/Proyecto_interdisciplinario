@@ -57,7 +57,7 @@ namespace robot_defender
         }
 
         private struct Bala
-        { 
+        {
             public Vector2 Posicion;
             public Vector2 Direccion;
             public bool EsJugador;
@@ -235,8 +235,8 @@ namespace robot_defender
             foreach (Enemigo enemigo in enemigos)
             {
                 basededatos.EliminarEnemyInstance(enemigo.IdBD);
-              
-                    }
+
+            }
 
             enemigos.Clear();
             balas.Clear();
@@ -258,14 +258,14 @@ namespace robot_defender
             for (int i = 0; i < ReservasPorOleada; i++)
                 puntosSpawnPendientes.Add(puntosSpawn[i % puntosSpawn.Length]);
         }
-        
+
 
         protected override void LoadContent()
         {
             _spriteBatch = new SpriteBatch(GraphicsDevice);
 
-            menuBackground = Content.Load<Texture2D>("BG-export");
-            botonStartTexture = Content.Load<Texture2D>("botonStart (1)");
+            menuBackground = Content.Load<Texture2D>("BGMenu");
+            botonStartTexture = Content.Load<Texture2D>("botonStart");
             botonOpcionesTexture = Content.Load<Texture2D>("botonOpciones");
             botonVolverTexture = Content.Load<Texture2D>("botonVolver");
             botonMusicaTexture = Content.Load<Texture2D>("botonMusica");
@@ -286,15 +286,13 @@ namespace robot_defender
 
             fuenteTexto = Content.Load<SpriteFont>("File");
 
-            menuSong = Content.Load<Song>("menuBG");
             gameSong = Content.Load<Song>("BG");
             Laser1 = Content.Load<SoundEffect>("BubblePop");
 
             _pixel = new Texture2D(GraphicsDevice, 1, 1);
             _pixel.SetData(new[] { Color.White });
 
-            MediaPlayer.Play(menuSong);
-            MediaPlayer.IsRepeating = true;
+
         }
 
         protected override void Update(GameTime gameTime)
@@ -316,12 +314,7 @@ namespace robot_defender
             if (estadoActual == EstadoJuego.Menu)
             {
                 dibujarTexto = false;
-                if (MediaPlayer.Queue.ActiveSong != menuSong && musicaActiva)
-                {
-                    MediaPlayer.Stop();
-                    MediaPlayer.Play(menuSong);
-                    MediaPlayer.IsRepeating = true;
-                }
+
 
                 if (cursorRect.Intersects(botonStartRect) && mouseClicked)
                 {
