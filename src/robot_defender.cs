@@ -1,8 +1,11 @@
+using Google.Protobuf.WellKnownTypes;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Audio;
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
 using Microsoft.Xna.Framework.Media;
+using MySqlX.XDevAPI;
+using MySqlX.XDevAPI.Relational;
 using System;
 using System.Collections.Generic;
 
@@ -30,6 +33,14 @@ namespace robot_defender
         private float velocidadEnemigoAzul = 0.20f;
 
         private float tiempoTranscurrido = 0f;
+
+        private int puntajeActual = 0;
+        private int mejorPuntaje = 0;
+
+        private int CalcularPuntaje()
+        {
+            return (enemigosDestruidos * 100) + ((OleadaActual - 1) * 250) + ((int)tiempoGlobal * 10);
+        }
 
         private enum EstadoJuego { Menu, Jugando, Opciones, Pausa }
         private EstadoJuego estadoActual = EstadoJuego.Menu;
@@ -181,7 +192,11 @@ namespace robot_defender
             basededatos.CrearEnemyType(2, velocidadGlobal * 0.30f, "electro", 1);
             basededatos.CrearSessionResults(basededatos.sesionActual, 0f, "Partida en curso", 0, basededatos.sesionActual);
 
-
+            mejorPuntaje = basededatos.ObtenerMejorPuntaje();
+            puntajeActual = 0;
+            enemigosDestruidos = 0;
+            tiempoGlobal = 0f;
+            OleadaActual = 1;
 
 
 
@@ -442,6 +457,7 @@ namespace robot_defender
                     estadoActual = EstadoJuego.Menu;
                 }
             }
+            puntajeActual = CalcularPuntaje();
 
             base.Update(gameTime);
         }
@@ -642,6 +658,16 @@ namespace robot_defender
                     _spriteBatch.Draw(botonReanudarTexture, botonReanudarRect, Color.White);
                     _spriteBatch.Draw(botonSalirMenuTexture, botonSalirMenuRect, Color.White);
                 }
+
+                float escala = 1.1f;
+
+                string textoMejor = "Mejor puntaje: " + mejorPuntaje;
+                _spriteBatch.DrawString(fuenteTexto, textoMejor, new Vector2(16f, 12f), Color.Gold, 0f, Vector2.Zero, escala, SpriteEffects.None, 0f);
+
+                string textoActual = "Puntaje: " + puntajeActual;
+                Vector2 tamActual = fuenteTexto.MeasureString(textoActual) * escala;
+                float posXActual = GraphicsDevice.Viewport.Width - tamActual.X - 16f;
+                _spriteBatch.DrawString(fuenteTexto, textoActual, new Vector2(posXActual, 12f), Color.White, 0f, Vector2.Zero, escala, SpriteEffects.None, 0f);
             }
 
             _spriteBatch.End();
@@ -710,6 +736,23 @@ namespace robot_defender
             dibujarTexto = false;
             basededatos.jugadorActual++;
             basededatos.sesionActual++;
+
+            int puntajeFinal = CalcularPuntaje();
+            System.Diagnostics.Debug.WriteLine($"DEBUG jugadorActual={basededatos.jugadorActual}, sesionActual={basededatos.sesionActual}, puntaje={puntajeFinal}");
+
+            basededatos.CrearPlayer(basededatos.jugadorActual, null, null);
+            basededatos.CrearSessions(basededatos.sesionActual, null, 1, 0);
+            basededatos.CrearRanking(0, basededatos.jugadorActual, basededatos.sesionActual, puntajeFinal);
+
+            if (puntajeFinal > mejorPuntaje)
+            {
+                mejorPuntaje = puntajeFinal;
+            }
+
+            basededatos.sesionActual++;
+            puntajeActual = 0;
+            enemigosDestruidos = 0;
+            tiempoGlobal = 0f;
         }
 
         private Rectangle ObtenerHitbox(Enemigo enemigo)
