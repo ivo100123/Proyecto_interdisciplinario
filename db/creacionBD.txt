@@ -81,7 +81,16 @@ create table SessionResults
     foreign key(SessionsFK) references Sessions(id) 
 );
 
-
+CREATE TABLE IF NOT EXISTS Ranking
+(
+    id INT AUTO_INCREMENT,
+    PlayerFK INT NOT NULL,
+    SessionsFK INT NOT NULL,
+    puntaje INT NOT NULL,
+    PRIMARY KEY (id),
+    FOREIGN KEY (PlayerFK) REFERENCES Player(id),
+    FOREIGN KEY (SessionsFK) REFERENCES Sessions(id)
+);
 
 USE robot_defender;
 
@@ -426,6 +435,35 @@ DROP PROCEDURE IF EXISTS EliminarSessionResults$$
 CREATE PROCEDURE EliminarSessionResults(IN p_id INT)
 BEGIN
 	DELETE FROM SessionResults WHERE id = p_id;
+END$$
+
+DELIMITER ;
+
+DELIMITER $$
+
+DROP PROCEDURE IF EXISTS CrearRanking$$
+CREATE PROCEDURE CrearRanking(
+    IN p_id INT,
+    IN p_playerFK INT,
+    IN p_sessionsFK INT,
+    IN p_puntaje INT
+)
+BEGIN
+    INSERT INTO Ranking (id, PlayerFK, SessionsFK, puntaje)
+    VALUES (p_id, p_playerFK, p_sessionsFK, p_puntaje)
+    ON DUPLICATE KEY UPDATE
+        PlayerFK = p_playerFK,
+        SessionsFK = p_sessionsFK,
+        puntaje = p_puntaje;
+END$$
+
+DROP PROCEDURE IF EXISTS ObtenerMejorRanking$$
+CREATE PROCEDURE ObtenerMejorRanking()
+BEGIN
+    SELECT puntaje
+    FROM Ranking
+    ORDER BY puntaje DESC
+    LIMIT 1;
 END$$
 
 DELIMITER ;
