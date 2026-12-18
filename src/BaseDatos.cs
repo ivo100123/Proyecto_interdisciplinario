@@ -715,6 +715,52 @@ namespace robot_defender
                 System.Diagnostics.Debug.WriteLine("MYSQL ERROR: " + ex.Message);
             }
         }
+        public void CrearRanking(int id, int playerFK, int sessionsFK, int puntaje)
+        {
+            try
+            {
+                using (MySqlConnection conexion = new MySqlConnection(stringConexion))
+                {
+                    conexion.Open();
+                    using (MySqlCommand comando = new MySqlCommand("CrearRanking", conexion))
+                    {
+                        comando.CommandType = CommandType.StoredProcedure;
+                        comando.Parameters.AddWithValue("p_id", id);
+                        comando.Parameters.AddWithValue("p_playerFK", playerFK);
+                        comando.Parameters.AddWithValue("p_sessionsFK", sessionsFK);
+                        comando.Parameters.AddWithValue("p_puntaje", puntaje);
+                        comando.ExecuteNonQuery();
+                    }
+                }
+            }
+            catch (MySqlException ex)
+            {
+                System.Diagnostics.Debug.WriteLine("MYSQL ERROR: " + ex.Message);
+            }
+        }
+
+        public int ObtenerMejorPuntaje()
+        {
+            try
+            {
+                using (MySqlConnection conexion = new MySqlConnection(stringConexion))
+                {
+                    conexion.Open();
+                    using (MySqlCommand comando = new MySqlCommand("ObtenerMejorRanking", conexion))
+                    {
+                        comando.CommandType = CommandType.StoredProcedure;
+                        object resultado = comando.ExecuteScalar();
+                        return Convert.ToInt32(resultado);
+                    }
+                }
+            }
+            catch (MySqlException ex)
+            {
+                System.Diagnostics.Debug.WriteLine("MYSQL ERROR: " + ex.Message);
+            }
+
+            return 0;
+        }
 
     }
 }
