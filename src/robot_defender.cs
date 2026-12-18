@@ -284,7 +284,7 @@ namespace robot_defender
             misil = Content.Load<Texture2D>("misiles");
             laserAzul = Content.Load<Texture2D>("laserAzul");
 
-            fuenteTexto = Content.Load<SpriteFont>("File");
+            fuenteTexto = Content.Load<SpriteFont>("Minecraft");
 
             gameSong = Content.Load<Song>("BG");
             Laser1 = Content.Load<SoundEffect>("BubblePop");
